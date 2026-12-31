@@ -48,6 +48,11 @@ const Store = (() => {
     menus: () => data.menus,
     video: (id) => data.videos.find((v) => v.id === id),
     menu: (id) => data.menus.find((m) => m.id === id),
+    snapshot: () => JSON.parse(JSON.stringify(data)),
+    // 全データを置き換える。検証済みの内容だけを渡すこと
+    replace(next) {
+      update((d) => Object.assign(d, { version: next.version, videos: next.videos, menus: next.menus }));
+    },
 
     addVideo({ id, title, parts, favorite }) {
       if (Store.video(id)) throw new Error('登録済みの動画です');

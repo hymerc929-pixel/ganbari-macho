@@ -96,16 +96,18 @@ function render() {
   const [screen, id] = location.hash.slice(1).split('/');
   const menu = screen === 'menu' ? Store.menu(id) : null;
   const inMenus = screen === 'menus' || screen === 'menu';
+  const inSettings = screen === 'settings';
 
   $('back').hidden = !menu;
   $('edit-menu').hidden = !menu;
-  $('add').hidden = !!menu;
+  $('add').hidden = !!menu || inSettings;
   $('add').setAttribute('aria-label', inMenus ? 'メニューを作成' : '動画を追加');
-  $('title').textContent = menu ? menu.name : inMenus ? 'メニュー' : '動画';
-  $('tab-videos').toggleAttribute('aria-current', !inMenus);
+  $('title').textContent = menu ? menu.name : inSettings ? '設定' : inMenus ? 'メニュー' : '動画';
+  $('tab-videos').toggleAttribute('aria-current', !inMenus && !inSettings);
   $('tab-menus').toggleAttribute('aria-current', inMenus);
+  $('tab-settings').toggleAttribute('aria-current', inSettings);
 
-  $('view').replaceChildren(...(menu ? menuDetail(menu) : inMenus ? menuList() : videoList()));
+  $('view').replaceChildren(...(menu ? menuDetail(menu) : inSettings ? settings() : inMenus ? menuList() : videoList()));
 }
 
 function videoList() {
@@ -151,6 +153,68 @@ function menuDetail(menu) {
   if (!videos.length) return [emptyNote('動画が入っていません', '右上の「編集」から追加できます。')];
   return [el('ol', { className: 'list numbered' }, ...videos.map((v) => el('li', { className: 'row' }, playLink(v))))];
 }
+
+/* ---------- 設定(バックアップ) ---------- */
+
+let backupMessage = '';
+
+const countText = ({ videos, menus }) => `動画${videos.length}本・メニュー${menus.length}件`;
+
+function showBackupMessage(text) {
+  backupMessage = text;
+  if (location.hash === '#settings') render();
+}
+
+function settings() {
+  const row = (name, sub, onclick, disabled = false) => el('li', { className: 'row' },
+    el('button', { type: 'button', className: 'row-main menu-row', onclick, disabled },
+      el('span', { className: 'text' }, el('span', { className: 'name' }, name), el('span', { className: 'sub' }, sub))));
+  const now = Store.snapshot();
+  const isEmpty = !now.videos.length && !now.menus.length;
+  return [
+    el('h2', { className: 'section' }, 'バックアップ'),
+    el('ul', { className: 'list' },
+      row('バックアップを書き出す', isEmpty ? '保存する動画がまだありません' : countText(now), exportBackup, isEmpty),
+      row('バックアップから復元', '書き出したファイルを選びます', () => $('backup-file').click())),
+    el('p', { id: 'backup-message', className: 'message', role: 'status' }, backupMessage),
+    el('p', { className: 'help' }, '共有の画面で「"ファイル"に保存」を選ぶと、iCloud DriveやiPhoneの中に保存できます。機種変更やアプリの削除に備えるときは、iCloud Driveがおすすめです。'),
+  ];
+}
+
+async function exportBackup() {
+  try {
+    showBackupMessage(await Backup.save(Backup.createFile()) ? 'バックアップを書き出しました。' : '');
+  } catch (error) {
+    console.error(error);
+    showBackupMessage('書き出せませんでした。もう一度お試しください。');
+  }
+}
+
+$('backup-file').addEventListener('change', async () => {
+  const file = $('backup-file').files[0];
+  if (!file) return;
+  try {
+    const { data, exportedAt } = await Backup.read(file);
+    const now = Store.snapshot();
+    const date = Number.isNaN(exportedAt.getTime()) ? '' : `(${exportedAt.toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })})`;
+    const hasData = now.videos.length || now.menus.length;
+    if (hasData && !confirm(`今のデータをすべて置き換えます。元には戻せません。\n\n今のデータ:${countText(now)}\nバックアップ:${countText(data)}${date}\n\n復元しますか?`)) {
+      showBackupMessage('復元を中止しました。データは変わっていません。');
+      return;
+    }
+    const restored = trySave(() => Store.replace(data), () => {
+      showBackupMessage('保存できなかったため、復元を中止しました。今のデータは変わっていません。');
+    });
+    if (!restored) return;
+    filter = 'all';
+    showBackupMessage(`復元しました。${countText(data)}`);
+  } catch (error) {
+    console.error(error);
+    showBackupMessage(error.message + ' 今のデータは変わっていません。');
+  } finally {
+    $('backup-file').value = ''; // 同じファイルをもう一度選べるようにする
+  }
+});
 
 /* ---------- シート共通 ---------- */
 
@@ -357,7 +421,7 @@ $('edit-menu').addEventListener('click', () => openMenuSheet(Store.menu(location
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { backupMessage = ''; render(); window.scrollTo(0, 0); });
 // 別の画面で変更されたら読み直す
 window.addEventListener('storage', (event) => {
   if (event.key !== Store.KEY) return;

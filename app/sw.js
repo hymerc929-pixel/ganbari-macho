@@ -1,7 +1,7 @@
 'use strict';
 
 // ファイルを変更して公開するときは、必ずこの番号を上げる
-const VERSION = '0.1.3';
+const VERSION = '0.2.0';
 const PREFIX = 'ganbari-macho-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -10,6 +10,7 @@ const FILES = [
   'css/style.css',
   'js/youtube.js',
   'js/store.js',
+  'js/backup.js',
   'js/app.js',
   'icons/icon-180.png',
   'icons/icon-192.png',
