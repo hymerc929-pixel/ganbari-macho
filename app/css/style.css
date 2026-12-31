@@ -9,6 +9,9 @@
   --accent: #8f6200;
   --accent-fill: #8f6200; /* 白い文字やアイコンを載せる面。ダークモードでも同じ色 */
   --star: #f2b200;
+  --button-line: #c9c9ce;
+  --icon-app: #a87200;
+  --icon-web: #3b78a8;
   --chip-on: #ffd60a;
   --danger: #d70015;
 }
@@ -22,6 +25,9 @@
     --fill: #2c2c2e;
     --accent: #ffd60a;
     --star: #ffd60a;
+    --button-line: #4c4c50;
+    --icon-app: #e0b84a;
+    --icon-web: #7db2d9;
     --danger: #ff6961;
   }
 }
@@ -89,15 +95,15 @@ a.row-main:active, button.row-main:active { background: var(--fill); }
 .star[aria-pressed=true] { color: var(--star); }
 .star[aria-pressed=true] .icon { fill: currentColor; }
 .star[aria-pressed=false] { color: var(--sub); }
-/* 動画の再生ボタン。アプリは塗りつぶし、Webは灰色で見分ける */
+/* 動画の再生ボタン。2つは対等なので同じ形にし、アイコンの絵柄と色だけで見分ける */
 .video { flex-wrap: wrap; }
 .video .row-main { flex: 1 1 0; }
 .play { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 0 0 100%; padding: 2px 12px 14px; }
-.play a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 600; white-space: nowrap; touch-action: manipulation; }
-.play a:active { filter: brightness(.85); }
-.play .icon { width: 20px; height: 20px; }
-.play-app { background: var(--accent-fill); color: #fff; }
-.play-web { background: var(--fill); }
+.play a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border: 1px solid var(--button-line); border-radius: 12px; background: var(--card); font-size: 15px; font-weight: 500; white-space: nowrap; touch-action: manipulation; }
+.play a:active { background: var(--fill); }
+.play .icon { width: 18px; height: 18px; }
+.play-app .icon { color: var(--icon-app); }
+.play-web .icon { color: var(--icon-web); }
 .menu-row { min-height: 64px; }
 .menu-row .name { font-size: 17px; }
 .menu-row > .icon { width: 18px; color: var(--sub); }

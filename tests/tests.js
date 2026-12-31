@@ -77,10 +77,17 @@ async function testPlayButtons(id) {
     rows.map(() => ['アプリで開く', 'Webで開く']));
   check(screen + 'アプリとWebのリンク先', [app.href, app.target, web.href, web.target, web.rel],
     ['youtube://www.youtube.com/watch?v=' + id, '', 'https://www.youtube.com/watch?v=' + id + '&noapp=1', '_blank', 'noopener']);
-  check(screen + 'ボタンの色とアイコンが違う', [
-    win.getComputedStyle(app).backgroundColor !== win.getComputedStyle(web).backgroundColor,
-    app.querySelector('use').getAttribute('href') !== web.querySelector('use').getAttribute('href'),
-  ], [true, true]);
+  const look = (link) => {
+    const style = win.getComputedStyle(link);
+    const box = link.getBoundingClientRect();
+    return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius, style.color, style.fontSize, style.fontWeight,
+      Math.round(box.width), Math.round(box.height)];
+  };
+  check(screen + '2つのボタンは同じ大きさ・同じ見た目', look(app), look(web));
+  check(screen + '塗りつぶさず、細い枠線で囲む',
+    [look(app)[0] === win.getComputedStyle(doc.querySelector('.list')).backgroundColor, look(app)[2]], [true, '1px']);
+  const mark = (link) => [link.querySelector('use').getAttribute('href'), win.getComputedStyle(link.querySelector('.icon')).color];
+  check(screen + 'アイコンの絵柄と色で見分けられる', [mark(app)[0], mark(web)[0], mark(app)[1] !== mark(web)[1]], ['#i-play', '#i-web', true]);
 
   // 実際には移動させず、1回のタップでリンクがそのまま働くことを確かめる
   for (const link of [app, web]) {
