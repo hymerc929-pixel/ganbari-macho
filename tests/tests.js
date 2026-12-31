@@ -90,7 +90,35 @@ async function run() {
 
   check('最初は空の案内が出る', $('view').textContent.includes('動画がありません'));
 
+  // iPhoneのキーボード表示を模して、シートの位置を確かめる
+  const setView = (height, offsetTop) => {
+    Object.defineProperty(win.visualViewport, 'height', { value: height, configurable: true });
+    Object.defineProperty(win.visualViewport, 'offsetTop', { value: offsetTop, configurable: true });
+    win.visualViewport.dispatchEvent(new win.Event('resize'));
+  };
+  const inside = (id, top, bottom) => {
+    const box = $(id).getBoundingClientRect();
+    return box.height > 0 && box.top >= top && box.bottom <= bottom;
+  };
   $('add').click();
+  check('追加画面を開いても入力欄に自動フォーカスしない', doc.activeElement.tagName !== 'INPUT');
+  check('開いた直後からタイトルとURL欄が見える', [inside('video-heading', 0, 700), inside('url', 0, 700)], [true, true]);
+  $('url').focus();
+  setView(340, 0);
+  check('キーボード表示時もタイトルとURL欄が見える', [inside('video-heading', 0, 340), inside('url', 0, 340)], [true, true]);
+  $('video-title').focus();
+  setView(260, 90);
+  check('画面がずれてもシートが追従し、入力中の欄が見える',
+    [inside('video-heading', 90, 350), inside('video-title', 90, 350)], [true, true]);
+  $('video-sheet').scrollTop = 200;
+  check('シート自体はスクロールせず、見出しが隠れない', $('video-sheet').scrollTop, 0);
+  setView(700, 0);
+  check('キーボードを閉じると元の大きさに戻る', Math.round($('video-sheet').getBoundingClientRect().bottom), 700);
+  doc.querySelector('#video-sheet .sheet-body').scrollTop = 999;
+  doc.querySelector('#video-sheet [data-close]').click();
+
+  $('add').click();
+  check('開き直すと先頭から表示する', doc.querySelector('#video-sheet .sheet-body').scrollTop, 0);
   check('URLがないと保存できない', $('video-save').disabled);
   type('url', 'https://example.com/');
   check('YouTube以外は案内を出す', $('video-message').textContent.includes('YouTubeの動画'));
@@ -101,7 +129,13 @@ async function run() {
   await addVideo(ID2);
   check('部位なしは「その他」', saved().videos[0].parts, ['other']);
   check('新しい順に並ぶ', saved().videos.map((v) => v.id), [ID2, ID1]);
-  check('PCではYouTubeのページを開く', doc.querySelector('a.row-main').href, 'https://www.youtube.com/watch?v=' + ID2);
+  const linkOf = (a) => [a.href, a.target, a.rel];
+  const expectedLink = (id) => ['https://www.youtube.com/watch?v=' + id, '_blank', 'noopener'];
+  check('動画一覧はHTTPSの通常リンクで開く', linkOf(doc.querySelector('a.row-main')), expectedLink(ID2));
+  let blocked = null;
+  doc.addEventListener('click', (event) => { blocked = event.defaultPrevented; event.preventDefault(); }, { once: true });
+  doc.querySelector('a.row-main .name').click();
+  check('タップ時にスクリプトが遷移を妨げない', blocked, false);
 
   $('add').click();
   type('url', 'https://www.youtube.com/watch?v=' + ID1);
@@ -129,6 +163,7 @@ async function run() {
   win.location.hash = '#menus';
   await until('メニュー画面', () => $('title').textContent === 'メニュー');
   $('add').click();
+  check('メニュー作成でも自動フォーカスしない', doc.activeElement.tagName !== 'INPUT');
   doc.querySelector('#menu-form [type=submit]').click();
   check('名前なしのメニューは保存できない', $('menu-message').textContent, 'メニュー名を入力してください。');
   type('menu-name', '月曜');
@@ -140,6 +175,7 @@ async function run() {
   doc.querySelector('#menu-form [type=submit]').click();
   check('メニューの順番', saved().menus[0].videoIds, [ID1, ID2]);
   await until('メニュー詳細', () => $('title').textContent === '月曜');
+  check('メニューの動画もHTTPSの通常リンクで開く', linkOf(doc.querySelector('#view a.row-main')), expectedLink(ID1));
   check('メニュー詳細の表示', names('#view')[0], '腕トレ');
 
   await open();

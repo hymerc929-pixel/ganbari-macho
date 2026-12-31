@@ -26,7 +26,6 @@ const Youtube = {
   },
 
   webUrl: (id) => `https://www.youtube.com/watch?v=${id}`,
-  appUrl: (id) => `youtube://www.youtube.com/watch?v=${id}`,
   thumbUrl: (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
 
   // タイトルを返す。失敗時は例外。動画が存在しないときは error.notFound が true

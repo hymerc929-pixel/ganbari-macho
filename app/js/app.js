@@ -1,8 +1,6 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
-  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let filter = 'all'; // 動画一覧の絞り込み:'all' | 'favorite' | 部位のキー
 
@@ -50,33 +48,12 @@ function videoSummary(video) {
   ];
 }
 
-// タップするとYouTubeで開くリンク
+// タップするとYouTubeで開くリンク。アプリとブラウザのどちらで開くかはiOSに任せる。
+// スクリプトから開くとアプリに切り替わらないことがあるため、通常のリンクのままにする
 function playLink(video) {
-  const link = el('a', { className: 'row-main' }, ...videoSummary(video));
-  if (isIOS) {
-    link.href = Youtube.appUrl(video.id);
-    link.onclick = () => offerBrowser(video.id);
-  } else {
-    link.href = Youtube.webUrl(video.id);
-    link.target = '_blank';
-    link.rel = 'noopener';
-  }
-  return link;
-}
-
-// アプリに切り替わらなかったときだけ、ブラウザで開くリンクを出す
-function offerBrowser(id) {
-  const timer = setTimeout(() => {
-    document.removeEventListener('visibilitychange', cancel);
-    toast('YouTubeアプリが開かないときは', el('a', {
-      href: Youtube.webUrl(id), target: '_blank', rel: 'noopener',
-    }, 'ブラウザで開く'));
-  }, 2500);
-  function cancel() {
-    clearTimeout(timer);
-    document.removeEventListener('visibilitychange', cancel);
-  }
-  document.addEventListener('visibilitychange', cancel);
+  return el('a', {
+    className: 'row-main', href: Youtube.webUrl(video.id), target: '_blank', rel: 'noopener',
+  }, ...videoSummary(video));
 }
 
 let toastTimer;
@@ -175,6 +152,37 @@ function menuDetail(menu) {
   return [el('ol', { className: 'list numbered' }, ...videos.map((v) => el('li', { className: 'row' }, playLink(v))))];
 }
 
+/* ---------- シート共通 ---------- */
+
+// 入力欄には自動でフォーカスしない。iOSではキーボードが開き、画面全体がずれるため
+function openSheet(name) {
+  const sheet = $(name + '-sheet');
+  fitSheet();
+  sheet.showModal();
+  sheet.querySelector('.sheet-body').scrollTop = 0;
+  $(name + '-heading').focus({ preventScroll: true });
+}
+
+// キーボードを除いた「見えている範囲」にシートを合わせる(iOSではCSSだけでは縮まない)
+function fitSheet() {
+  const view = window.visualViewport;
+  if (!view || view.scale > 1.01) return; // 指で拡大しているときは動かさない
+  const style = document.documentElement.style;
+  style.setProperty('--view-top', Math.max(0, view.offsetTop) + 'px');
+  style.setProperty('--view-height', view.height + 'px');
+
+  // 入力中の欄がシートの外に出たら、シートの中だけをスクロールして見せる
+  const input = document.activeElement;
+  const body = input?.matches('input[type=text]') && input.closest('.sheet-body');
+  if (!body) return;
+  const field = input.getBoundingClientRect();
+  const area = body.getBoundingClientRect();
+  if (field.bottom > area.bottom - 16) body.scrollTop += field.bottom - area.bottom + 16;
+  else if (field.top < area.top + 32) body.scrollTop -= area.top + 32 - field.top;
+}
+window.visualViewport?.addEventListener('resize', fitSheet);
+window.visualViewport?.addEventListener('scroll', fitSheet);
+
 /* ---------- 動画シート ---------- */
 
 let videoDraft; // { id, editing, loading, duplicate, titleTouched }
@@ -192,8 +200,7 @@ function openVideoSheet(video) {
     el('label', { className: 'chip' },
       el('input', { type: 'checkbox', name: 'part', value: key, checked: !!video?.parts.includes(key) }), label)));
   showPreview();
-  $('video-sheet').showModal();
-  $(video ? 'video-heading' : 'url').focus();
+  openSheet('video');
 }
 
 function showPreview() {
@@ -286,8 +293,7 @@ function openMenuSheet(menu) {
   $('menu-message').textContent = '';
   $('menu-delete').hidden = !menu;
   renderMenuDraft();
-  $('menu-sheet').showModal();
-  $(menu ? 'menu-heading' : 'menu-name').focus();
+  openSheet('menu');
 }
 
 function renderMenuDraft() {
