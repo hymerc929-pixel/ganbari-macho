@@ -236,6 +236,7 @@ async function run() {
   await open();
   check('開き直してもデータが残る', names('#view').length, 3);
   await testBackup();
+  await testUpdate();
   clickLabel('編集:腕トレ');
   $('video-delete').click();
   check('動画の削除でメニューからも外れる', [saved().videos.length, saved().menus[0].videoIds], [2, [ID2]]);
@@ -270,7 +271,7 @@ async function run() {
   await until('オフライン用の保存', () => worker.state === 'activated');
   const cacheName = (await caches.keys()).find((n) => n.startsWith('ganbari-macho-'));
   const cache = await caches.open(cacheName);
-  check('アプリ本体を端末に保存', (await cache.keys()).length, 10);
+  check('アプリ本体を端末に保存', (await cache.keys()).length, 11);
   check('古い保存分だけを削除', [await caches.has('ganbari-macho-0.0.0'), await caches.has('other-app-test')], [false, true]);
   await caches.delete('other-app-test');
   const appUrl = new URL('../app/', location.href).href;

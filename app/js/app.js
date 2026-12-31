@@ -177,7 +177,58 @@ function settings() {
       row('バックアップから復元', '書き出したファイルを選びます', () => $('backup-file').click())),
     el('p', { id: 'backup-message', className: 'message', role: 'status' }, backupMessage),
     el('p', { className: 'help' }, '共有の画面で「"ファイル"に保存」を選ぶと、iCloud DriveやiPhoneの中に保存できます。機種変更やアプリの削除に備えるときは、iCloud Driveがおすすめです。'),
+    el('h2', { className: 'section' }, 'アプリの更新'),
+    el('ul', { className: 'list' },
+      el('li', { className: 'row' }, el('div', { className: 'row-main menu-row' },
+        el('span', { className: 'text name' }, '現在のバージョン'), el('span', { id: 'app-version' }, APP_VERSION))),
+      ...(update.latest
+        ? [row('アップデートする', `バージョン${update.latest}にします。登録した内容は消えません`, applyUpdate, update.busy)] : []),
+      row('最新版を確認', '通信が必要です', checkUpdate, update.busy)),
+    el('p', { id: 'update-message', className: 'message', role: 'status' }, update.message),
   ];
+}
+
+const update = { busy: false, latest: null, message: '' };
+
+function showUpdate(changes) {
+  Object.assign(update, changes);
+  if (location.hash === '#settings') render();
+}
+
+async function checkUpdate() {
+  showUpdate({ busy: true, latest: null, message: '確認しています…' });
+  try {
+    const latest = await Updater.check();
+    showUpdate({ busy: false, latest, message: latest ? `新しいバージョン${latest}があります。` : '最新バージョンです' });
+  } catch (error) {
+    console.error(error);
+    showUpdate({ busy: false, message: '最新版を確認できませんでした。通信状態を確認して、もう一度お試しください。' });
+  }
+}
+
+// 再読み込みは、利用者がボタンを押し、新しい版がそろったときの1回だけ
+const UPDATING = 'ganbari-macho:updating';
+
+async function applyUpdate() {
+  showUpdate({ busy: true, message: 'アップデートしています…' });
+  try {
+    await Updater.apply(update.latest);
+    sessionStorage.setItem(UPDATING, update.latest);
+    location.reload();
+  } catch (error) {
+    console.error(error);
+    showUpdate({ busy: false, message: 'アップデートできませんでした。今のバージョンのまま使えます。数分後に、もう一度お試しください。' });
+  }
+}
+
+// 再読み込みの後に結果を知らせる。失敗していても自動ではやり直さない
+function reportUpdate() {
+  const target = sessionStorage.getItem(UPDATING);
+  if (!target) return;
+  sessionStorage.removeItem(UPDATING);
+  update.message = Updater.isNewer(target, APP_VERSION)
+    ? '新しいバージョンに切り替わりませんでした。アプリを完全に終了して、開き直してください。'
+    : `バージョン${APP_VERSION}にアップデートしました。`;
 }
 
 async function exportBackup() {
@@ -445,7 +496,12 @@ $('edit-menu').addEventListener('click', () => openMenuSheet(Store.menu(location
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
-window.addEventListener('hashchange', () => { backupMessage = ''; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => {
+  backupMessage = '';
+  if (!update.busy) update.message = '';
+  render();
+  window.scrollTo(0, 0);
+});
 // 別の画面で変更されたら読み直す
 window.addEventListener('storage', (event) => {
   if (event.key !== Store.KEY) return;
@@ -453,9 +509,10 @@ window.addEventListener('storage', (event) => {
   if (!document.querySelector('dialog[open]')) render();
 });
 
+reportUpdate();
 render();
 
 // PCでの開発中は古いファイルが残らないよう、localhostでは登録しない
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch((error) => console.error('オフライン対応を開始できませんでした', error));
+  Updater.watch();
 }

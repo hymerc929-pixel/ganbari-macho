@@ -106,7 +106,7 @@ a.row-main:active, button.row-main:active { background: var(--fill); }
 
 /* 設定 */
 .section { margin: 8px 0 6px; color: var(--sub); font-size: 14px; font-weight: 400; }
-.help { margin: 0; color: var(--sub); font-size: 14px; }
+.help { margin: 0 0 28px; color: var(--sub); font-size: 14px; }
 
 /* 下のタブ */
 nav { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
