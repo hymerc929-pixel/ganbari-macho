@@ -89,6 +89,15 @@ a.row-main:active, button.row-main:active { background: var(--fill); }
 .star[aria-pressed=true] { color: var(--star); }
 .star[aria-pressed=true] .icon { fill: currentColor; }
 .star[aria-pressed=false] { color: var(--sub); }
+/* 動画の再生ボタン。アプリは塗りつぶし、Webは灰色で見分ける */
+.video { flex-wrap: wrap; }
+.video .row-main { flex: 1 1 0; }
+.play { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 0 0 100%; padding: 2px 12px 14px; }
+.play a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 600; white-space: nowrap; touch-action: manipulation; }
+.play a:active { filter: brightness(.85); }
+.play .icon { width: 20px; height: 20px; }
+.play-app { background: var(--accent-fill); color: #fff; }
+.play-web { background: var(--fill); }
 .menu-row { min-height: 64px; }
 .menu-row .name { font-size: 17px; }
 .menu-row > .icon { width: 18px; color: var(--sub); }
@@ -121,16 +130,6 @@ dialog::backdrop { background: #0006; }
 dialog[open] { animation: appear .2s ease-out; }
 @keyframes appear { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
-
-/* 再生方法の選択(アクションシート) */
-#play-sheet { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 420px; height: fit-content; border-radius: 0; background: none; overflow: visible; }
-.play-info { margin-bottom: 10px; padding: 14px 16px; border-radius: 14px; background: var(--card); text-align: center; }
-.play-info h2 { margin: 0; font-size: 15px; }
-.play-info p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 4px 0 0; color: var(--sub); font-size: 13px; overflow-wrap: anywhere; }
-.action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 14px; background: var(--card); color: var(--accent); font-size: 18px; touch-action: manipulation; }
-.action + .action { margin-top: 10px; }
-.action:active { background: var(--fill); }
-.action.cancel { margin-top: 18px; color: var(--ink); font-weight: 600; }
 
 form { display: flex; flex-direction: column; height: 100%; }
 .sheet-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; flex: none; padding: 6px 8px; }

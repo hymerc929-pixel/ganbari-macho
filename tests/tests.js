@@ -67,50 +67,41 @@ async function addVideo(id, part) {
   $('video-save').click();
 }
 
-// 表示中の画面の先頭の動画で、再生方法の選択を確かめる
-async function testPlaySheet(id) {
+// 表示中の画面で、動画に付いた2つの再生ボタンを確かめる
+async function testPlayButtons(id) {
   const screen = $('title').textContent + '画面:';
-  const sheet = $('play-sheet');
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 400));
-  const tapVideo = () => doc.querySelector('#view .row-main .name').click();
-  // 実際には移動させず、リンクが有効なままだったかを返す
-  const tapLink = (linkId) => {
+  const before = localStorage.getItem(KEY);
+  const rows = [...doc.querySelectorAll('#view .row')];
+  const [app, web] = rows[0].querySelectorAll('.play a');
+  check(screen + 'すべての動画に2つのボタンがある', rows.map((row) => [...row.querySelectorAll('.play a')].map((a) => a.textContent)),
+    rows.map(() => ['アプリで開く', 'Webで開く']));
+  check(screen + 'アプリとWebのリンク先', [app.href, app.target, web.href, web.target, web.rel],
+    ['youtube://www.youtube.com/watch?v=' + id, '', 'https://www.youtube.com/watch?v=' + id + '&noapp=1', '_blank', 'noopener']);
+  check(screen + 'ボタンの色とアイコンが違う', [
+    win.getComputedStyle(app).backgroundColor !== win.getComputedStyle(web).backgroundColor,
+    app.querySelector('use').getAttribute('href') !== web.querySelector('use').getAttribute('href'),
+  ], [true, true]);
+
+  // 実際には移動させず、1回のタップでリンクがそのまま働くことを確かめる
+  for (const link of [app, web]) {
     let active = false;
     doc.addEventListener('click', (event) => { active = !event.defaultPrevented; event.preventDefault(); }, { once: true });
-    $(linkId).click();
-    return active;
-  };
-  const before = localStorage.getItem(KEY);
+    link.click();
+    check(screen + link.textContent + 'は1回のタップで開き、確認を出さない', [active, !doc.querySelector('dialog[open]')], [true, true]);
+  }
 
-  tapVideo();
-  check(screen + 'タップで選択を表示し、動画名を示す', [sheet.open, $('play-title').textContent], [true, names('#view')[0]]);
-  check(screen + '選択肢は3つで、この順番', [...sheet.querySelectorAll('.action')].map((a) => a.textContent),
-    ['YouTubeアプリで開く', 'ブラウザで開く', 'キャンセル']);
-  check(screen + 'アプリとブラウザのリンク先',
-    [$('play-app').href, $('play-browser').href, $('play-browser').target, $('play-browser').rel],
-    ['youtube://www.youtube.com/watch?v=' + id, 'https://www.youtube.com/watch?v=' + id + '&noapp=1', '_blank', 'noopener']);
-  $('play-app').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
-  check(screen + '素早い2回タップでは選択されない', sheet.open);
-
-  await settle();
-  const boxes = [...sheet.querySelectorAll('.action')].map((a) => a.getBoundingClientRect());
-  check(screen + '高さ44px以上・間隔8px以上で縦に並び、画面内に収まる', [
-    boxes.every((b) => b.height >= 44 && b.left >= 0 && b.right <= win.innerWidth && b.bottom <= win.innerHeight),
-    boxes[1].top - boxes[0].bottom >= 8, boxes[2].top - boxes[1].bottom >= 8,
-  ], [true, true, true]);
-
-  check(screen + 'アプリを選ぶとリンクが働き、閉じる', [tapLink('play-app'), sheet.open], [true, false]);
-  tapVideo();
-  await settle();
-  check(screen + 'ブラウザを選ぶとリンクが働き、閉じる', [tapLink('play-browser'), sheet.open], [true, false]);
-  tapVideo();
-  await settle();
-  sheet.querySelector('[data-close]').click();
-  check(screen + 'キャンセルで閉じる', sheet.open, false);
-  tapVideo();
-  await settle();
-  sheet.click();
-  check(screen + '外側のタップで閉じる', sheet.open, false);
+  const width = frame.style.width;
+  for (const size of [320, 375, 430]) {
+    frame.style.width = size + 'px';
+    await until('幅の変更', () => Math.abs(win.innerWidth - size) <= 2);
+    const [a, b] = [app, web].map((link) => link.getBoundingClientRect());
+    check(screen + `幅${size}pxで横並び・44px以上・間隔8px以上・文字切れなし`, [
+      a.top === b.top, a.height >= 44 && b.height >= 44, b.left - a.right >= 8,
+      [app, web].every((link) => link.scrollWidth <= link.clientWidth && link.getClientRects().length === 1),
+      doc.documentElement.scrollWidth <= win.innerWidth,
+    ], [true, true, true, true, true]);
+  }
+  frame.style.width = width;
   check(screen + '保存データは変わらない', localStorage.getItem(KEY) === before);
 }
 
@@ -187,7 +178,7 @@ async function run() {
   await addVideo(ID2);
   check('部位なしは「その他」', saved().videos[0].parts, ['other']);
   check('新しい順に並ぶ', saved().videos.map((v) => v.id), [ID2, ID1]);
-  await testPlaySheet(ID2);
+  await testPlayButtons(ID2);
 
   $('add').click();
   type('url', 'https://www.youtube.com/watch?v=' + ID1);
@@ -230,7 +221,7 @@ async function run() {
   doc.querySelector('#menu-form [type=submit]').click();
   check('メニューの順番', saved().menus[0].videoIds, [ID1, ID2]);
   await until('メニュー詳細', () => $('title').textContent === '月曜');
-  await testPlaySheet(ID1);
+  await testPlayButtons(ID1);
   check('メニュー詳細の表示', names('#view')[0], '腕トレ');
 
   await open();
