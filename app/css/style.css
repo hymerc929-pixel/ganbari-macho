@@ -7,6 +7,7 @@
   --line: #d8d8dc;
   --fill: #e4e4e9;
   --accent: #8f6200;
+  --accent-fill: #8f6200; /* 白い文字やアイコンを載せる面。ダークモードでも同じ色 */
   --star: #f2b200;
   --chip-on: #ffd60a;
   --danger: #d70015;
@@ -52,12 +53,16 @@ h2:focus { outline: none; }
 
 /* 見出し */
 .bar { display: flex; align-items: center; min-height: 48px; }
-#add, #edit-menu { margin-left: auto; margin-right: -8px; }
+#add, #edit-menu { margin-left: auto; }
+#edit-menu { margin-right: -8px; }
 #back { margin-left: -12px; }
 h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; overflow-wrap: anywhere; }
 .text-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--accent); font-size: 17px; white-space: nowrap; }
 .strong { font-weight: 600; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; color: var(--accent); }
+
+#add { position: relative; top: 4px; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-fill); color: #fff; box-shadow: 0 1px 4px #0003; }
+#add:active { filter: brightness(.85); }
 
 /* 絞り込み・部位 */
 .chips { display: flex; gap: 8px; margin: 0 -16px 12px; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }

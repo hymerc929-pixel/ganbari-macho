@@ -1,7 +1,7 @@
 'use strict';
 
 // ファイルを変更して公開するときは、必ずこの番号を上げる
-const VERSION = '0.2.0';
+const VERSION = '0.2.2';
 const PREFIX = 'ganbari-macho-';
 const CACHE = PREFIX + VERSION;
 const FILES = [

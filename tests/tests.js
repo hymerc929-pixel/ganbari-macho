@@ -100,6 +100,17 @@ async function run() {
     const box = $(id).getBoundingClientRect();
     return box.height > 0 && box.top >= top && box.bottom <= bottom;
   };
+  const addButton = () => {
+    const style = win.getComputedStyle($('add'));
+    return [style.width, style.height, style.borderRadius, style.color, style.backgroundColor];
+  };
+  check('動画の追加ボタンは48pxの円形で、アイコンは白', addButton(), ['48px', '48px', '50%', 'rgb(255, 255, 255)', 'rgb(143, 98, 0)']);
+  const circle = $('add').getBoundingClientRect();
+  const plus = $('add').querySelector('.icon').getBoundingClientRect();
+  check('アイコンが中央にある',
+    [plus.left + plus.width / 2 - circle.left, plus.top + plus.height / 2 - circle.top].map(Math.round), [24, 24]);
+  const hit = (x, y) => $('add').contains(doc.elementFromPoint(circle.left + x, circle.top + y));
+  check('円の端までタップできる', [hit(24, 2), hit(46, 24), hit(24, 46), hit(2, 24)], [true, true, true, true]);
   $('add').click();
   check('追加画面を開いても入力欄に自動フォーカスしない', doc.activeElement.tagName !== 'INPUT');
   check('開いた直後からタイトルとURL欄が見える', [inside('video-heading', 0, 700), inside('url', 0, 700)], [true, true]);
@@ -162,6 +173,9 @@ async function run() {
 
   win.location.hash = '#menus';
   await until('メニュー画面', () => $('title').textContent === 'メニュー');
+  check('メニューの追加ボタンも同じ円形', addButton(), ['48px', '48px', '50%', 'rgb(255, 255, 255)', 'rgb(143, 98, 0)']);
+  const menuCircle = $('add').getBoundingClientRect();
+  check('追加ボタンの位置が動画画面と同じ', [menuCircle.left, menuCircle.top], [circle.left, circle.top]);
   $('add').click();
   check('メニュー作成でも自動フォーカスしない', doc.activeElement.tagName !== 'INPUT');
   doc.querySelector('#menu-form [type=submit]').click();
