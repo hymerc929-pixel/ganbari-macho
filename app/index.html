@@ -53,6 +53,16 @@
 
 <div id="toast" role="status" hidden></div>
 
+<dialog id="play-sheet" aria-labelledby="play-heading" aria-describedby="play-title">
+  <div class="play-info">
+    <h2 id="play-heading" tabindex="-1">再生方法を選択</h2>
+    <p id="play-title"></p>
+  </div>
+  <a id="play-app" class="action">YouTubeアプリで開く</a>
+  <a id="play-browser" class="action" target="_blank" rel="noopener">ブラウザで開く</a>
+  <button class="action cancel" type="button" data-close>キャンセル</button>
+</dialog>
+
 <dialog id="video-sheet" aria-labelledby="video-heading">
   <form id="video-form" autocomplete="off">
     <div class="sheet-bar">

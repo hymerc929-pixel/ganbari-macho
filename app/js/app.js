@@ -48,11 +48,10 @@ function videoSummary(video) {
   ];
 }
 
-// タップするとYouTubeで開くリンク。アプリとブラウザのどちらで開くかはiOSに任せる。
-// スクリプトから開くとアプリに切り替わらないことがあるため、通常のリンクのままにする
-function playLink(video) {
-  return el('a', {
-    className: 'row-main', href: Youtube.webUrl(video.id), target: '_blank', rel: 'noopener',
+// タップすると再生方法の選択を開く
+function playButton(video) {
+  return el('button', {
+    type: 'button', className: 'row-main', 'aria-haspopup': 'dialog', onclick: () => openPlaySheet(video),
   }, ...videoSummary(video));
 }
 
@@ -132,7 +131,7 @@ function videoRow(video) {
   }, 'star');
   star.setAttribute('aria-pressed', String(video.favorite));
   star.dataset.star = video.id;
-  return el('li', { className: 'row' }, playLink(video),
+  return el('li', { className: 'row' }, playButton(video),
     el('span', { className: 'row-tools' }, star,
       iconButton('more', '編集:' + video.title, () => openVideoSheet(video))));
 }
@@ -151,7 +150,7 @@ function menuList() {
 function menuDetail(menu) {
   const videos = menu.videoIds.map(Store.video).filter(Boolean);
   if (!videos.length) return [emptyNote('動画が入っていません', '右上の「編集」から追加できます。')];
-  return [el('ol', { className: 'list numbered' }, ...videos.map((v) => el('li', { className: 'row' }, playLink(v))))];
+  return [el('ol', { className: 'list numbered' }, ...videos.map((v) => el('li', { className: 'row' }, playButton(v))))];
 }
 
 /* ---------- 設定(バックアップ) ---------- */
@@ -246,6 +245,31 @@ function fitSheet() {
 }
 window.visualViewport?.addEventListener('resize', fitSheet);
 window.visualViewport?.addEventListener('scroll', fitSheet);
+
+/* ---------- 再生方法の選択 ---------- */
+
+// 選択肢は通常のリンクにする。スクリプトから開くと、iOSに止められることがあるため
+let playOpenedAt = 0;
+
+function openPlaySheet(video) {
+  $('play-title').textContent = video.title;
+  $('play-app').href = Youtube.appUrl(video.id);
+  $('play-browser').href = Youtube.browserUrl(video.id);
+  $('play-sheet').showModal();
+  $('play-heading').focus({ preventScroll: true });
+  playOpenedAt = performance.now();
+}
+
+// 動画を素早く2回タップしたとき、2回目が選択肢に当たるのを防ぐ
+$('play-sheet').addEventListener('click', (event) => {
+  if (performance.now() - playOpenedAt > 350) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+// 選んだとき、または外側をタップしたときに閉じる
+$('play-sheet').addEventListener('click', (event) => {
+  if (event.target === $('play-sheet') || event.target.closest('a')) $('play-sheet').close();
+});
 
 /* ---------- 動画シート ---------- */
 

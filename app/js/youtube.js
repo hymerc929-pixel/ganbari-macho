@@ -26,6 +26,10 @@ const Youtube = {
   },
 
   webUrl: (id) => `https://www.youtube.com/watch?v=${id}`,
+  // YouTubeアプリの起動を試みるURL。アプリがなければiOSがエラーを表示する
+  appUrl: (id) => `youtube://www.youtube.com/watch?v=${id}`,
+  // noapp を付けたURLは、YouTube側の設定でアプリの対象から外されている
+  browserUrl: (id) => `https://www.youtube.com/watch?v=${id}&noapp=1`,
   thumbUrl: (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
 
   // タイトルを返す。失敗時は例外。動画が存在しないときは error.notFound が true
