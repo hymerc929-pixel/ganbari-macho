@@ -14,6 +14,8 @@
   --icon-web: #3b78a8;
   --chip-on: #ffd60a;
   --danger: #d70015;
+  --splash: #fbf6ea;
+  --splash-ink: #3d2c08;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -29,6 +31,8 @@
     --icon-app: #e0b84a;
     --icon-web: #7db2d9;
     --danger: #ff6961;
+    --splash: #1a1610;
+    --splash-ink: #f5ead0;
   }
 }
 
@@ -56,6 +60,13 @@ h2:focus { outline: none; }
 
 .sprite { position: absolute; width: 0; height: 0; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 起動画面。ホーム画面から開いたときだけ、準備のできた画面の上で消えていく。操作は妨げない */
+.splash { display: none; }
+@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+  .splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--splash); color: var(--splash-ink); pointer-events: none; animation: splash .3s ease-out forwards; }
+}
+@keyframes splash { to { opacity: 0; visibility: hidden; } }
 
 /* 見出し */
 .bar { display: flex; align-items: center; min-height: 48px; }

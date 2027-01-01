@@ -131,14 +131,14 @@ function videoList() {
 function videoRow(video) {
   const star = iconButton('star', 'お気に入り:' + video.title, () => {
     if (!trySave(() => Store.toggleFavorite(video.id), toast)) return;
-    render();
-    $('view').querySelector(`[data-star="${video.id}"]`)?.focus({ preventScroll: true });
+    // 一覧を作り直さず、星だけを変える。お気に入りの一覧では、外した動画を消すために作り直す
+    if (filter === 'favorite') render();
+    else star.setAttribute('aria-pressed', String(Store.video(video.id).favorite));
   }, 'star');
   star.setAttribute('aria-pressed', String(video.favorite));
-  star.dataset.star = video.id;
   return videoItem(video,
     el('span', { className: 'row-tools' }, star,
-      iconButton('more', '編集:' + video.title, () => openVideoSheet(video))));
+      iconButton('more', '編集:' + video.title, () => openVideoSheet(Store.video(video.id)))));
 }
 
 function menuList() {

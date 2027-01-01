@@ -235,6 +235,7 @@ async function run() {
   check('開き直してもデータが残る', names('#view').length, 3);
   await testBackup();
   await testUpdate();
+  await testLaunch();
   clickLabel('編集:腕トレ');
   $('video-delete').click();
   check('動画の削除でメニューからも外れる', [saved().videos.length, saved().menus[0].videoIds], [2, [ID2]]);

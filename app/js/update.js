@@ -1,7 +1,7 @@
 'use strict';
 
 // 表示中のバージョン。tools/release.ps1 が sw.js と同時に書き換える
-const APP_VERSION = '0.5.1';
+const APP_VERSION = '0.6.0';
 
 // アプリの更新。登録データ(localStorage)には触れない
 const Updater = (() => {
