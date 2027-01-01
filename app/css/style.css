@@ -7,6 +7,7 @@
   --line: #d8d8dc;
   --fill: #e4e4e9;
   --accent: #8f6200;
+  --accent-line: #b8964f;
   --accent-fill: #8f6200; /* 白い文字やアイコンを載せる面。ダークモードでも同じ色 */
   --star: #f2b200;
   --button-line: #c9c9ce;
@@ -14,8 +15,6 @@
   --icon-web: #3b78a8;
   --chip-on: #ffd60a;
   --danger: #d70015;
-  --splash: #fbf6ea;
-  --splash-ink: #3d2c08;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -26,13 +25,12 @@
     --line: #38383a;
     --fill: #2c2c2e;
     --accent: #ffd60a;
+    --accent-line: #8a7420;
     --star: #ffd60a;
     --button-line: #4c4c50;
     --icon-app: #e0b84a;
     --icon-web: #7db2d9;
     --danger: #ff6961;
-    --splash: #1a1610;
-    --splash-ink: #f5ead0;
   }
 }
 
@@ -60,13 +58,6 @@ h2:focus { outline: none; }
 
 .sprite { position: absolute; width: 0; height: 0; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* 起動画面。ホーム画面から開いたときだけ、準備のできた画面の上で消えていく。操作は妨げない */
-.splash { display: none; }
-@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
-  .splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--splash); color: var(--splash-ink); pointer-events: none; animation: splash .3s ease-out forwards; }
-}
-@keyframes splash { to { opacity: 0; visibility: hidden; } }
 
 /* 見出し */
 .bar { display: flex; align-items: center; min-height: 48px; }
@@ -133,6 +124,13 @@ a.row-main:active, button.row-main:active { background: var(--fill); }
 /* 設定 */
 .section { margin: 8px 0 6px; color: var(--sub); font-size: 14px; font-weight: 400; }
 .help { margin: 0 0 28px; color: var(--sub); font-size: 14px; }
+/* 情報の行は押せる行より控えめに、操作は枠線や塗りのあるボタンにして見分ける */
+.info-row { justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 12px; font-size: 17px; }
+.info-row > :last-child { color: var(--sub); }
+.wide-button { display: block; width: 100%; min-height: 48px; margin-top: 12px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--card); color: var(--accent); font-size: 17px; }
+.wide-button:active { background: var(--fill); }
+.wide-button.primary { border-color: transparent; background: var(--accent-fill); color: #fff; font-weight: 600; }
+.wide-button.primary:active { filter: brightness(.85); }
 
 /* 下のタブ */
 nav { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }

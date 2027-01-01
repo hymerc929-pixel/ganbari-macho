@@ -24,8 +24,7 @@ foreach ($name in $listed) {
 }
 
 # Every file under app\ except sw.js must be listed, or it would be missing offline.
-# splash\ is not: iOS keeps its own copy of the startup images.
 $actual = Get-ChildItem $app -Recurse -File | ForEach-Object { $_.FullName.Substring($app.Length + 1).Replace('\', '/') }
-$missing = $actual | Where-Object { $_ -ne 'sw.js' -and $_ -notlike 'splash/*' -and $_ -ne 'index.html' -and $listed -notcontains $_ }
+$missing = $actual | Where-Object { $_ -ne 'sw.js' -and $_ -ne 'index.html' -and $listed -notcontains $_ }
 if ($missing) { throw "Not listed in sw.js: $($missing -join ', ')" }
 Write-Host "Version $Version, $($listed.Count) files stamped."

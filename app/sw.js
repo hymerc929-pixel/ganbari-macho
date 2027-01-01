@@ -1,19 +1,19 @@
 'use strict';
 
 // VERSION と FILES の値は tools/release.ps1 が書き換える。手で直さない
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const PREFIX = 'ganbari-macho-';
 const CACHE = PREFIX + VERSION;
 // 保存するファイルと、その内容のSHA-256
 const FILES = {
-  './': '0ad775479eda18bdd391a458497c3fa11423d2f523bd64843db233ee690c391b',
-  'manifest.webmanifest': '27be5e053991ecb1a0875a6670388b21265d2a8535935b7b9ad67256d8384a51',
-  'css/style.css': 'd6e28277ef570d11c67c883b0064a76737958cb163b72c4c99a264a12f0690c2',
+  './': '852766458f868177140975a6e448744eb28087ee495291a4bf123b3b427ea2da',
+  'manifest.webmanifest': '8a85b0aa297fca79421aa20099e2f4fd5fb660ddc4f16d146c3c3db6d3e11d1a',
+  'css/style.css': '603898758aabadecd4d060a9f0a4f1437ca553a266a1ea96b1b4b82a447e8c79',
   'js/youtube.js': 'd757de73459b3fa0dadff24c5342e60023a568bc75dcac681bf9f6dbeccb88bd',
   'js/store.js': '23cd3d179cc583e4b1057ed492ad952e6a4875b375b77aa09f778d47dafdfc5a',
   'js/backup.js': '62d9700d88da1254a7d7d77e8b38fd8b0b40e99db4d694271f8eb9690d4d28e4',
-  'js/update.js': '34407aec0abaf046d240a6fa4f31eea53928b56708cb24d7d3e1998c63e77d64',
-  'js/app.js': '7e2aaa6c47f8521e9dc89f1b3c003a7e6e9393526a9deec1ba9205fc7d46c4d3',
+  'js/update.js': '1c34bca04cd6a1dd6533f89f685571783a77dbc78ae6cb63a53f680334d74b54',
+  'js/app.js': '786add329791e4dba118eaacf326cc5af011eedeb47a3da90887621da24d83e9',
   'icons/icon-180.png': 'a07918bb103e7079c332e60ccf9ac107f5365fa05b0aa9fb569e329f5495e431',
   'icons/icon-192.png': 'a8a307ab8af68b764297d1b69f2727a9b479bb409d609063812b60e682f061bd',
   'icons/icon-512.png': '3c07d57542cc83482840c4e5e2178c0d69b1082417cfcf27dbeb1c6c0866d0b0',

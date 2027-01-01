@@ -32,6 +32,10 @@ async function testUpdate() {
   win.location.hash = '#settings';
   await until('設定画面', () => $('title').textContent === '設定');
   check('現在のバージョンを表示', $('app-version').textContent, version);
+  const versionRow = $('app-version').closest('li');
+  check('現在のバージョンは押せない情報として表示', versionRow.querySelectorAll('button, a').length, 0);
+  const border = win.getComputedStyle(button('最新版を確認'));
+  check('最新版を確認は枠線付きのボタン', [border.borderTopStyle, border.borderTopWidth, button('最新版を確認').offsetHeight >= 44], ['solid', '1px', true]);
   check('確認前は更新ボタンを出さない', !button('アップデートする'));
 
   await checkWith(serve(version));

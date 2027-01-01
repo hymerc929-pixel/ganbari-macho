@@ -173,6 +173,8 @@ function settings() {
   const row = (name, sub, onclick, disabled = false) => el('li', { className: 'row' },
     el('button', { type: 'button', className: 'row-main menu-row', onclick, disabled },
       el('span', { className: 'text' }, el('span', { className: 'name' }, name), el('span', { className: 'sub' }, sub))));
+  const button = (label, onclick, style = '') =>
+    el('button', { type: 'button', className: 'wide-button' + style, onclick, disabled: update.busy }, label);
   const now = Store.snapshot();
   const isEmpty = !now.videos.length && !now.menus.length;
   return [
@@ -184,11 +186,10 @@ function settings() {
     el('p', { className: 'help' }, '共有の画面で「"ファイル"に保存」を選ぶと、iCloud DriveやiPhoneの中に保存できます。機種変更やアプリの削除に備えるときは、iCloud Driveがおすすめです。'),
     el('h2', { className: 'section' }, 'アプリの更新'),
     el('ul', { className: 'list' },
-      el('li', { className: 'row' }, el('div', { className: 'row-main menu-row' },
-        el('span', { className: 'text name' }, '現在のバージョン'), el('span', { id: 'app-version' }, APP_VERSION))),
-      ...(update.latest
-        ? [row('アップデートする', `バージョン${update.latest}にします。登録した内容は消えません`, applyUpdate, update.busy)] : []),
-      row('最新版を確認', '通信が必要です', checkUpdate, update.busy)),
+      el('li', { className: 'row info-row' },
+        el('span', {}, '現在のバージョン'), el('span', { id: 'app-version' }, APP_VERSION))),
+    ...(update.latest ? [button('アップデートする', applyUpdate, ' primary')] : []),
+    button('最新版を確認', checkUpdate),
     el('p', { id: 'update-message', className: 'message', role: 'status' }, update.message),
   ];
 }
@@ -204,7 +205,7 @@ async function checkUpdate() {
   showUpdate({ busy: true, latest: null, message: '確認しています…' });
   try {
     const latest = await Updater.check();
-    showUpdate({ busy: false, latest, message: latest ? `新しいバージョン${latest}があります。` : '最新バージョンです' });
+    showUpdate({ busy: false, latest, message: latest ? `新しいバージョン${latest}があります。登録した内容は消えません。` : '最新バージョンです' });
   } catch (error) {
     console.error(error);
     showUpdate({ busy: false, message: '最新版を確認できませんでした。通信状態を確認して、もう一度お試しください。' });
